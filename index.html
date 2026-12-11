@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conecta Empleo — Empleabilidad, Formación y Transición Laboral</title>
+  <meta name="description" content="Prototipo académico inclusivo de plataforma de empleabilidad, capacitación, certificaciones, mentorías y transición laboral." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Enlace para saltar navegación (Accesibilidad / Teclado) -->
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <!-- Barra superior de accesibilidad y selector de segmento -->
+  <div class="utility-bar" role="region" aria-label="Adaptación de perfil y accesibilidad">
+    <div class="container utility-bar__inner">
+      <div class="segment-switcher" role="group" aria-label="Seleccionar perfil de usuario">
+        <span class="utility-label">Ver experiencia para:</span>
+        <button type="button" class="seg-btn is-active" data-segment="estudiante" aria-pressed="true">
+          1. Estudiante / Egresado
+        </button>
+        <button type="button" class="seg-btn" data-segment="profesional" aria-pressed="false">
+          2. Profesional con experiencia
+        </button>
+        <button type="button" class="seg-btn" data-segment="cambio" aria-pressed="false">
+          3. Cambio de sector
+        </button>
+      </div>
+
+      <div class="a11y-controls" role="group" aria-label="Opciones de accesibilidad">
+        <button type="button" id="btn-text-size" class="a11y-btn" aria-pressed="false">
+          A+ Texto grande
+        </button>
+        <button type="button" id="btn-contrast" class="a11y-btn" aria-pressed="false">
+          Alto contraste
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encabezado principal y navegación (30% Azul intenso) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#empleos" class="brand" data-nav="empleos">
+        <span class="brand__mark" aria-hidden="true">CE</span>
+        <span class="brand__text">
+          <strong>Conecta Empleo</strong>
+          <small>Plataforma inclusiva de carrera</small>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="main-nav"
+        aria-label="Abrir menú de navegación"
+      >
+        Menú ☰
+      </button>
+
+      <nav id="main-nav" class="main-nav" aria-label="Navegación principal">
+        <ul class="nav-list">
+          <li><button type="button" class="nav-link is-active" data-section="empleos" aria-current="page">Empleos</button></li>
+          <li><button type="button" class="nav-link" data-section="formacion">Formación</button></li>
+          <li><button type="button" class="nav-link" data-section="certificaciones">Certificaciones</button></li>
+          <li><button type="button" class="nav-link" data-section="mentorias">Mentorías</button></li>
+          <li>
+            <button type="button" class="nav-link" data-section="perfil">
+              Perfil <span class="badge-count" id="nav-app-count" aria-label="postulaciones activas">2</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-link nav-link--doc" data-section="ux-caso">
+              Marco UX &amp; IA
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner contextual adaptativo según el segmento -->
+  <section class="context-banner" aria-live="polite">
+    <div class="container context-banner__inner">
+      <div>
+        <span class="pill pill--accent" id="segment-badge">Modo activo: Estudiantes y recién egresados</span>
+        <h1 id="segment-title">Encuentra tu primera oportunidad, fortalece tu perfil y no pierdas fechas clave</h1>
+        <p id="segment-desc">
+          Interfaz priorizada con filtros por carrera y nivel inicial, cursos de refuerzo y recordatorios de cierre de convocatorias.
+        </p>
+      </div>
+      <div class="context-banner__actions">
+        <button type="button" class="btn btn--accent" id="btn-primary-cta">Explorar vacantes iniciales</button>
+        <button type="button" class="btn btn--outline-light" id="btn-toggle-ai-panel" aria-expanded="true">
+          Ocultar asistente orientativo
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido principal (60% Fondo claro) -->
+  <main id="contenido-principal" class="container main-layout" tabindex="-1">
+
+    <!-- Panel de Asistente de IA de Demostración (Transparente y controlable) -->
+    <section id="ai-assistant-panel" class="card ai-panel" aria-labelledby="ai-heading">
+      <div class="ai-panel__header">
+        <div>
+          <span class="pill pill--info">Asistente orientativo (Demostración simulada)</span>
+          <h2 id="ai-heading">Recomendaciones explicables según tu perfil</h2>
+        </div>
+        <div class="ai-panel__controls">
+          <button type="button" class="btn btn--sm btn--secondary" id="btn-ai-prefs" aria-expanded="false" aria-controls="ai-prefs-form">
+            Ajustar preferencias
+          </button>
+          <button type="button" class="btn btn--sm btn--ghost" id="btn-ai-manual">
+            Cambiar a búsqueda manual
+          </button>
+        </div>
+      </div>
+
+      <p class="ai-disclaimer" role="note">
+        <strong>Aviso de transparencia:</strong> Este asistente es una demostración académica basada en reglas locales (no está conectado a un modelo de IA real). Las sugerencias son orientativas, pueden contener errores y <strong>nunca ejecutan postulaciones sin tu confirmación explícita</strong>.
+      </p>
+
+      <!-- Formulario de control de preferencias -->
+      <form id="ai-prefs-form" class="ai-prefs-form" hidden>
+        <fieldset>
+          <legend>Personaliza qué prioriza el asistente</legend>
+          <div class="form-grid-3">
+            <label class="field">
+              <span>Modalidad preferida</span>
+              <select id="pref-modality">
+                <option value="Todas">Cualquier modalidad</option>
+                <option value="Remoto">Remoto</option>
+                <option value="Híbrido">Híbrido</option>
+                <option value="Presencial">Presencial</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Área de interés</span>
+              <select id="pref-area">
+                <option value="Todas">Todas las áreas</option>
+                <option value="Tecnología">Tecnología y Datos</option>
+                <option value="Gestión">Gestión y Proyectos</option>
+                <option value="Diseño">Diseño UX/UI</option>
+                <option value="Negocios">Negocios y Operaciones</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Prioridad principal</span>
+              <select id="pref-priority">
+                <option value="compatibilidad">Mayor coincidencia de habilidades</option>
+                <option value="cierre">Fechas de cierre más próximas</option>
+                <option value="formacion">Oportunidades con capacitación</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary btn--sm">Aplicar preferencias</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="btn-reset-ai">Restaurar sugerencias descartadas</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <!-- Contenedor de tarjetas de sugerencias IA -->
+      <div id="ai-recommendations-list" class="ai-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- =========================================================
+         SECCIÓN 1: EMPLEOS
+         ========================================================= -->
+    <section id="section-empleos" class="app-section is-active" aria-labelledby="heading-empleos">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-empleos">Bolsa de Empleos Unificada</h2>
+          <p>Filtra de forma manual por carrera, nivel, modalidad o habilidades transferibles. Compara ofertas antes de postular.</p>
+        </div>
+        <div class="compare-indicator" id="compare-bar" aria-live="polite">
+          <span>Comparador: <strong id="compare-count">0</strong>/3 seleccionadas</span>
+          <button type="button" class="btn btn--accent btn--sm" id="btn-open-compare" disabled>
+            Ver comparativa
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de filtros manuales (Alternativa manual siempre disponible) -->
+      <form id="job-filters-form" class="card filters-card" aria-label="Filtros manuales de vacantes">
+        <div class="form-grid-4">
+          <label class="field">
+            <span>Buscar puesto o palabra clave</span>
+            <input type="search" id="filter-search" placeholder="Ej. Analista, UX, Prácticas..." />
+          </label>
+          <label class="field">
+            <span>Carrera / Área</span>
+            <select id="filter-area">
+              <option value="Todas">Todas</option>
+              <option value="Tecnología">Tecnología</option>
+              <option value="Diseño">Diseño</option>
+              <option value="Gestión">Gestión</option>
+              <option value="Negocios">Negocios</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Nivel de experiencia</span>
+            <select id="filter-level">
+              <option value="Todos">Todos</option>
+              <option value="Prácticas">Prácticas / Sin experiencia</option>
+              <option value="Junior">Junior (0-2 años)</option>
+              <option value="Semi-Senior">Semi-Senior (2-4 años)</option>
+              <option value="Senior">Senior (+5 años)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Modalidad</span>
+            <select id="filter-modality">
+              <option value="Todas">Todas</option>
+              <option value="Remoto">Remoto</option>
+              <option value="Híbrido">Híbrido</option>
+              <option value="Presencial">Presencial</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Filtro de habilidades transferibles (clave para cambio de sector) -->
+        <div class="transferable-filter">
+          <span class="field-label">Filtrar por habilidades transferibles:</span>
+          <div class="chip-group" id="transferable-chips" role="group" aria-label="Habilidades transferibles"></div>
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-clear-filters">Limpiar filtros</button>
+        </div>
+      </form>
+
+      <!-- Listado de vacantes -->
+      <div id="jobs-grid" class="cards-grid" aria-live="polite"></div>
+
+      <!-- Comparador de ofertas (Segmento 2: Profesionales con experiencia) -->
+      <section id="compare-section" class="card compare-section" hidden aria-labelledby="heading-compare">
+        <div class="section-header">
+          <div>
+            <h3 id="heading-compare">Comparador de Ofertas</h3>
+            <p>Evalúa funciones, modalidad, beneficios y requisitos lado a lado para decidir con claridad.</p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-clear-compare">Limpiar comparador</button>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="compare-table">
+            <caption class="sr-only">Tabla comparativa de vacantes seleccionadas</caption>
+            <thead id="compare-thead"></thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- =========================================================
+         SECCIÓN 2: FORMACIÓN Y EVALUADOR DE BRECHAS
+         ========================================================= -->
+    <section id="section-formacion" class="app-section" hidden aria-labelledby="heading-formacion">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-formacion">Formación y Ruta de Transición Laboral</h2>
+          <p>Identifica qué habilidades te faltan para tu puesto objetivo y sigue una ruta sugerida de cursos y certificaciones.</p>
+        </div>
+      </div>
+
+      <!-- Evaluador de brechas (Segmento 3: Cambio de sector) -->
+      <article class="card gap-card" aria-labelledby="heading-gap">
+        <h3 id="heading-gap">Evaluador de Brechas de Habilidades</h3>
+        <p>Selecciona un puesto objetivo y marca las habilidades que ya dominas (incluyendo habilidades transferibles de otros sectores).</p>
+
+        <div class="gap-layout">
+          <div class="gap-controls">
+            <label class="field">
+              <span>Puesto objetivo</span>
+              <select id="gap-target-role"></select>
+            </label>
+
+            <fieldset class="skills-fieldset">
+              <legend>Marca tus habilidades actuales</legend>
+              <div id="gap-skills-checkboxes" class="checkbox-grid"></div>
+            </fieldset>
+          </div>
+
+          <div class="gap-results" aria-live="polite">
+            <div class="gap-score-box">
+              <span>Compatibilidad estimada</span>
+              <strong id="gap-percent">0%</strong>
+              <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gap-progress-bar">
+                <div class="progress-bar__fill" id="gap-progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="gap-lists">
+              <div>
+                <h4>Habilidades que ya aportas</h4>
+                <ul id="gap-matched-list" class="tag-list"></ul>
+              </div>
+              <div>
+                <h4>Brechas a fortalecer</h4>
+                <ul id="gap-missing-list" class="tag-list"></ul>
+              </div>
+            </div>
+
+            <div class="gap-path">
+              <h4>Ruta de aprendizaje sugerida</h4>
+              <div id="gap-suggested-courses" class="mini-list"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Catálogo general de cursos -->
+      <h3 class="subsection-title">Catálogo de Cursos Disponibles</h3>
+      <div id="courses-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- =========================================================
+         SECCIÓN 3: CERTIFICACIONES
+         ========================================================= -->
+    <section id="section-certificaciones" class="app-section" hidden aria-labelledby="heading-cert">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-cert">Certificaciones Verificables</h2>
+          <p>Valida tus competencias técnicas y transversales con fechas claras de evaluación y requisitos transparentes.</p>
+        </div>
+      </div>
+      <div id="certs-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- =========================================================
+         SECCIÓN 4: MENTORÍAS Y NETWORKING
+         ========================================================= -->
+    <section id="section-mentorias" class="app-section" hidden aria-labelledby="heading-mentorias">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-mentorias">Mentorías y Eventos de Networking</h2>
+          <p>Conecta con profesionales voluntarios (datos ficticios de demostración) y agenda recordatorios de eventos.</p>
+        </div>
+      </div>
+      <div id="mentors-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- =========================================================
+         SECCIÓN 5: PERFIL, SEGUIMIENTO Y RECORDATORIOS
+         ========================================================= -->
+    <section id="section-perfil" class="app-section" hidden aria-labelledby="heading-perfil">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-perfil">Mi Perfil y Panel de Seguimiento</h2>
+          <p>Visibilidad clara de tus postulaciones, recordatorios de fechas límite y cursos guardados. Sin datos personales reales.</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <!-- Resumen del perfil ficticio activo -->
+        <article class="card">
+          <h3>Perfil de demostración activo</h3>
+          <div id="profile-persona-info"></div>
+        </article>
+
+        <!-- Recordatorios de fechas de cierre y eventos (Segmento 1) -->
+        <article class="card">
+          <h3>Recordatorios de fechas clave</h3>
+          <p class="muted">Recibe alertas visuales antes del cierre de vacantes, exámenes o eventos.</p>
+          <ul id="reminders-list" class="stack-list" aria-live="polite"></ul>
+        </article>
+      </div>
+
+      <!-- Seguimiento visible de postulaciones (Segmento 2) -->
+      <article class="card">
+        <h3>Seguimiento de Postulaciones</h3>
+        <p class="muted">Conoce en qué etapa se encuentra cada proceso. Puedes retirar una postulación con confirmación previa.</p>
+        <div id="applications-list" class="applications-stack" aria-live="polite"></div>
+      </article>
+
+      <!-- Inscripciones a cursos, certificaciones y mentorías -->
+      <article class="card">
+        <h3>Mi Plan de Formación y Mentorías</h3>
+        <ul id="enrollments-list" class="stack-list" aria-live="polite"></ul>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         SECCIÓN 6: MARCO UX, ACCESIBILIDAD E IA (EVIDENCIA DEL CASO)
+         ========================================================= -->
+    <section id="section-ux-caso" class="app-section" hidden aria-labelledby="heading-caso">
+      <div class="section-header">
+        <div>
+          <h2 id="heading-caso">Fundamentación UX/UI, Inclusión y Human-AI Interaction</h2>
+          <p>Documentación integrada que evidencia cómo este prototipo responde a cada requisito del caso académico.</p>
+        </div>
+      </div>
+
+      <!-- 1. Segmentos -->
+      <article class="card doc-card">
+        <h3>1. Segmentos, necesidades, funcionalidades y adaptación de pantalla</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Segmento</th>
+                <th>Necesidad principal</th>
+                <th>Funcionalidades clave implementadas</th>
+                <th>Funcionalidad IA + Control</th>
+                <th>Adaptación de interfaz</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Estudiantes y recién egresados</strong></td>
+                <td>Reducir la dispersión de requisitos iniciales y evitar perder fechas de cierre.</td>
+                <td>Filtros por carrera/nivel inicial, cursos/certificaciones de base, recordatorios de cierre y eventos.</td>
+                <td>Sugerencia de vacantes Junior y cursos puente. Control: ajustar área, descartar o usar filtros manuales.</td>
+                <td>Prioriza convocatorias de prácticas/junior, CTA a vacantes iniciales y alertas de fecha límite.</td>
+              </tr>
+              <tr>
+                <td><strong>Profesionales con experiencia</strong></td>
+                <td>Evaluar ofertas complejas con transparencia y seguir procesos en curso.</td>
+                <td>Comparador lado a lado (funciones, modalidad, beneficios, requisitos), seguimiento por etapas, recomendaciones ajustables.</td>
+                <td>Priorización explicable por modalidad/área. Control: formulario de preferencias y retiro/confirmación manual.</td>
+                <td>Destaca el comparador de ofertas, el panel de estados de postulación y filtros avanzados.</td>
+              </tr>
+              <tr>
+                <td><strong>Personas en cambio de sector</strong></td>
+                <td>Traducir experiencia previa a un nuevo rubro y saber qué estudiar primero.</td>
+                <td>Búsqueda por habilidades transferibles, evaluador de brechas con porcentaje, ruta de aprendizaje sugerida.</td>
+                <td>Mapeo orientativo de habilidades transferibles a roles destino. Control: marcar/desmarcar habilidades manualmente.</td>
+                <td>Resalta chips de habilidades transferibles y dirige al evaluador de brechas y ruta formativa.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 2. Arquitectura de información -->
+      <article class="card doc-card">
+        <h3>2. Arquitectura de la Información, Jerarquía y Paleta 60-30-10</h3>
+        <ul class="doc-list">
+          <li><strong>Clasificación en 5 pilares claros:</strong> <em>Empleos</em>, <em>Formación</em>, <em>Certificaciones</em>, <em>Mentorías</em> y <em>Perfil</em>. Elimina la fragmentación al unificar vacantes, brechas formativas y seguimiento bajo un mismo modelo mental.</li>
+          <li><strong>Jerarquía visual:</strong> Barra de contexto adaptativa → Asistente orientativo colapsable → Filtros y acciones principales → Tarjetas con metadatos escaneables (modalidad, fecha límite, nivel).</li>
+          <li><strong>Sistema de color 60-30-10 accesible:</strong> 60% fondos claros (<code>#F8FAFC</code> / <code>#FFFFFF</code>) para descanso visual, 30% azul intenso (<code>#0F3D73</code>) para estructura y navegación, y 10% celeste (<code>#0284C7</code> / <code>#38BDF8</code>) para acentos y foco. Todos los textos cumplen contraste WCAG AA (&ge; 4.5:1).</li>
+        </ul>
+      </article>
+
+      <!-- 3. Heurísticas de usabilidad -->
+      <article class="card doc-card">
+        <h3>3. Heurísticas de Usabilidad Evidenciadas</h3>
+        <div class="doc-grid-2">
+          <div>
+            <h4>Visibilidad del estado del sistema</h4>
+            <p>Barras de progreso de brechas, etiquetas de etapa de postulación (<em>Postulado → En revisión → Entrevista</em>), contador del comparador y notificaciones <code>aria-live</code> tras cada acción.</p>
+          </div>
+          <div>
+            <h4>Prevención de errores</h4>
+            <p>Diálogo de confirmación obligatorio antes de postular, inscribirse o retirar una postulación. Límite claro de 3 ofertas en el comparador.</p>
+          </div>
+          <div>
+            <h4>Reconocimiento antes que recuerdo</h4>
+            <p>Filtros visibles, etiquetas de habilidades transferibles clicables, explicaciones explícitas en cada tarjeta de IA y recordatorios guardados en el perfil.</p>
+          </div>
+          <div>
+            <h4>Flexibilidad, eficiencia y control/libertad</h4>
+            <p>Cambio inmediato entre modo guiado (asistente) y modo manual, opción de cancelar cualquier modal, limpiar filtros en un clic y botón <em>Deshacer</em> al descartar sugerencias o recordatorios.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Principios de Diseño Inclusivo -->
+      <article class="card doc-card">
+        <h3>4. Principios de Diseño Inclusivo Aplicados</h3>
+        <ul class="doc-list">
+          <li><strong>Experiencias comparables:</strong> Navegación completa por teclado, enlace "Saltar al contenido", foco visible y etiquetas ARIA semánticas.</li>
+          <li><strong>Considerar la situación:</strong> Controles integrados de <em>Texto grande</em> y <em>Alto contraste</em>, además de diseño responsive para móvil, tablet y escritorio.</li>
+          <li><strong>Consistencia:</strong> Tarjetas, botones, insignias y modales reutilizables en todas las secciones.</li>
+          <li><strong>Dejar al usuario mandar:</strong> El usuario puede ocultar el asistente, ajustar preferencias o cancelar acciones en cualquier momento.</li>
+          <li><strong>Ofrecer opciones:</strong> Búsqueda manual, filtros por habilidades transferibles, comparador y rutas de aprendizaje alternativas.</li>
+          <li><strong>Priorizar contenido y agregar valor:</strong> Lenguaje claro sin jerga innecesaria, fechas de cierre visibles y explicaciones accionables.</li>
+        </ul>
+      </article>
+
+      <!-- 5. Human-AI Interaction -->
+      <article class="card doc-card">
+        <h3>5. Principios de Human-AI Interaction</h3>
+        <ul class="doc-list">
+          <li><strong>Transparencia e incertidumbre razonable:</strong> El panel indica explícitamente que es una demostración basada en reglas locales, que las sugerencias son orientativas y que la IA puede equivocarse.</li>
+          <li><strong>Explicabilidad:</strong> Cada recomendación incluye el bloque <em>"¿Por qué te sugerimos esto?"</em> con los criterios exactos de coincidencia.</li>
+          <li><strong>Corrección y recuperación:</strong> El usuario puede aceptar (con confirmación), modificar preferencias, rechazar con opción de restaurar/deshacer o cambiar al flujo 100% manual.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Conecta Empleo</strong> — Prototipo académico navegable (sin datos personales reales).
+      </div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" data-section="ux-caso">Ver documentación UX &amp; IA</button>
+        <span>•</span>
+        <span>Paleta 60-30-10 • WCAG AA</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal reutilizable de confirmación (Prevención de errores) -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-box">
+      <h3 id="modal-title">Confirmar acción</h3>
+      <p id="modal-message"></p>
+      <div class="modal-note" id="modal-note" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--ghost" id="modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn--primary" id="modal-confirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Región de notificaciones Toast (Visibilidad del estado y recuperación) -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
